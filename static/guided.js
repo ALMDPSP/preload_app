@@ -1,6 +1,6 @@
 function updateGuidedChecklist(){
  const el=$('guidedChecklist');if(!el)return;
- const stages=[{name:'Preparação',ids:SOURCE.orion.slice(0,3).map(t=>t.id)},{name:'Retirada Linx',ids:SOURCE.linx.map(t=>t.id)},{name:'GO da retirada',decision:'linx'},{name:'Implantação Orion',ids:SOURCE.orion.slice(3).map(t=>t.id)},{name:'Aceite da loja',decision:'orion'}];
+ const stages=[{name:'Preparação',ids:SOURCE.orion.slice(0,3).map(t=>t.id)},{name:'Retirada PDV anterior',ids:SOURCE.linx.map(t=>t.id)},{name:'GO da retirada',decision:'linx'},{name:'Implantação Novo PDV',ids:SOURCE.orion.slice(3).map(t=>t.id)},{name:'Aceite da loja',decision:'orion'}];
  const complete=s=>s.decision?!!recorded(s.decision):s.ids.every(done);let index=stages.findIndex(s=>!complete(s));const finished=index<0;if(finished)index=4;
  let target='',action='Selecione ou inicie um cutover para acompanhar as etapas.';
  if(currentId){if(currentRejection)action='Cutover rejeitado. Consulte o motivo; um Administrador ou Operador pode excluir a execução para refazer.';else if(finished)action=dirty?'Checklist completo na tela. Clique em Salvar checklist para registrar.':'Checklist concluído e com os aceites registrados.';else{const stage=stages[index];target=stage.decision?stage.decision+'-decision':stage.ids.find(id=>!done(id));action=stage.decision?'Próxima ação: registrar '+stage.name+' com responsável e data.':'Próxima ação: '+ALL.find(t=>t.id===target).title+'.';}}

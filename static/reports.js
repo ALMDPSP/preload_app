@@ -51,7 +51,7 @@ async function downloadRolloutExecutivePdf(sourceButton=null){
   if(!response.ok){let message='Não foi possível gerar o PDF executivo. Tente novamente.';try{const data=await response.json();message=data.error||message}catch{}throw Error(message)}
   if(!(response.headers.get('Content-Type')||'').includes('application/pdf'))throw Error('Sessão expirada. Entre novamente para baixar o relatório.');
   const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');
-  link.href=url;link.download='Executivo_Rollout_PDV_Orion.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  link.href=url;link.download='Executivo_Rollout_Novo_PDV.pdf';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   toast('PDF executivo gerado. Confira os downloads do navegador.');
  }catch(error){toast(error.message)}finally{button.disabled=false;button.textContent=label}
 }

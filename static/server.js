@@ -40,7 +40,7 @@ async function refreshList(selectId){
  const data=await api('/api/branches/'+encodeURIComponent(branch)+'/cutover-progress');
  if(selectedBranchId!==branch||sequence!==branchProgressSequence)return [];
  branchProgress=data;const rows=data.executions;
- $('execution').innerHTML='<option value="">Todas as execuções / histórico da filial</option>'+rows.map(r=>`<option value="${esc(r.id)}">PDV ${esc(r.pdv)} · ${esc(r.status)} · ${esc(new Date(r.updated_at).toLocaleString('pt-BR'))}</option>`).join('');
+ $('execution').innerHTML='<option value="">Todas as execuções / histórico da filial</option>'+rows.map(r=>`<option value="${esc(r.id)}">PDV ${esc(r.pdv)} · ${esc(pdvLabel(r.status))} · ${esc(new Date(r.updated_at).toLocaleString('pt-BR'))}</option>`).join('');
  $('execution').value=cutoverEditing?(selectId||currentId||''):'';
  if(typeof renderBranchProgress==='function')renderBranchProgress();return rows;
 }
