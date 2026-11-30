@@ -227,7 +227,7 @@ def valid_state(s):
     # A decision can be drafted while the owner fills the remaining fields.
     d=s['decisions']['linx'];authorized=pre and d.get('value')=='GO' and all(d.get(k,'').strip() for k in ['owner','at'])
     if s['tasks'].get('orion4',{}).get('status') in ['Em andamento','Concluído'] and not authorized:raise ValueError('Instalação exige GO da retirada registrado e completo.')
-    if done('orion5') and not done('orion4') or done('orion6') and not done('orion5'):raise ValueError('Conclua a etapa anterior do Orion.')
+    if done('orion5') and not done('orion4') or done('orion6') and not done('orion5'):raise ValueError('Conclua a etapa anterior do Novo PDV.')
     return s
 
 @app.get('/api/cutovers')

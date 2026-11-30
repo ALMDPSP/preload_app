@@ -19,12 +19,12 @@ async function refreshDashboard(page=1){
 }
 function renderDashboard(){
  if(!dashboardData)return;const d=dashboardData,t=d.totals;
- $('dashboardCards').innerHTML=[['PDVs previstos',t.expected,'Meta das lojas ativas'],['Virados e Orion OK',t.ok,t.percent+'% do parque previsto'],['PDVs pendentes',t.pending,'Inclui os ainda não iniciados'],['Lojas completas',t.stores_ok,t.stores+' lojas no escopo']].map(([label,n,detail])=>`<button class="stat action-stat" data-dashboard-focus="${label}"><small>${label}</small><strong>${n}</strong><small>${detail} · Ver lista →</small></button>`).join('');
+ $('dashboardCards').innerHTML=[['PDVs previstos',t.expected,'Meta das lojas ativas'],['Virados e Novo PDV OK',t.ok,t.percent+'% do parque previsto'],['PDVs pendentes',t.pending,'Inclui os ainda não iniciados'],['Lojas completas',t.stores_ok,t.stores+' lojas no escopo']].map(([label,n,detail])=>`<button class="stat action-stat" data-dashboard-focus="${label}"><small>${label}</small><strong>${n}</strong><small>${detail} · Ver lista →</small></button>`).join('');
  document.querySelectorAll('[data-dashboard-focus]').forEach(b=>b.onclick=()=>dashboardMachines(b.dataset.dashboardFocus));
  $('dashboardProgress').innerHTML=`<div class="dashboard-progress-label"><b>${t.percent}% concluído</b><span>${t.ok} de ${t.expected} PDVs</span></div><div class="bar"><span style="width:${t.percent}%"></span></div><p class="muted">${t.stores_pending} loja(s) com pendências. Fora do escopo: ${d.excluded.inactive} inativa(s), ${d.excluded.opening_soon} a inaugurar e ${d.excluded.needs_review} vínculo(s) a revisar.</p>`;
  renderApprovalTrend($('dashboardEvolution'),d.approval_trend||[]);
  const pages=d.pagination?.pages||Math.max(1,Math.ceil(d.stores.length/25));dashboardPage=Math.max(1,Math.min(pages,dashboardPage));const stores=d.compact?d.stores:d.stores.slice((dashboardPage-1)*25,dashboardPage*25);
- $('dashboardStores').innerHTML=stores.length?`<div class="report-table-wrap"><table class="branch-table"><thead><tr><th>Loja</th><th>Evolução</th><th>Números dos PDVs</th><th>Ações</th></tr></thead><tbody>${stores.map(s=>`<tr><td><b>${esc(s.code)}</b><span>${esc(s.name)}</span><span>${esc([s.city,s.uf].filter(Boolean).join(' / '))}</span></td><td><strong>${s.ok} / ${s.expected} OK</strong><span>${s.pending} pendente(s)</span><div class="bar"><span style="width:${s.percent}%"></span></div></td><td><div class="pdv-chips">${s.machines.map(m=>`<span class="pdv-chip ${m.ok?'ok':'pending'}" title="${esc(m.status)}">PDV ${esc(m.pdv)} · ${m.ok?'OK':'Pendente'}</span>`).join('')}</div></td><td><div class="actions"><button data-dashboard-store="${esc(s.id)}">Ver PDVs</button>${DECIDE?`<button data-dashboard-plan="${esc(s.id)}">Ajustar PDVs</button>`:''}</div></td></tr>`).join('')}</tbody></table></div><div class="branch-pagination"><span>${d.totals.stores} loja(s) · Página ${dashboardPage} de ${pages}</span><div class="actions"><button id="dashboardPrevious" ${dashboardPage===1?'disabled':''}>Anterior</button><button id="dashboardNext" ${dashboardPage===pages?'disabled':''}>Próxima</button></div></div>`:'<div class="empty">Nenhuma filial ativa neste recorte. Cadastre ou ative as lojas para iniciar o acompanhamento.</div>';
+ $('dashboardStores').innerHTML=stores.length?`<div class="report-table-wrap"><table class="branch-table"><thead><tr><th>Loja</th><th>Evolução</th><th>Números dos PDVs</th><th>Ações</th></tr></thead><tbody>${stores.map(s=>`<tr><td><b>${esc(s.code)}</b><span>${esc(s.name)}</span><span>${esc([s.city,s.uf].filter(Boolean).join(' / '))}</span></td><td><strong>${s.ok} / ${s.expected} OK</strong><span>${s.pending} pendente(s)</span><div class="bar"><span style="width:${s.percent}%"></span></div></td><td><div class="pdv-chips">${s.machines.map(m=>`<span class="pdv-chip ${m.ok?'ok':'pending'}" title="${esc(pdvLabel(m.status))}">PDV ${esc(m.pdv)} · ${m.ok?'OK':'Pendente'}</span>`).join('')}</div></td><td><div class="actions"><button data-dashboard-store="${esc(s.id)}">Ver PDVs</button>${DECIDE?`<button data-dashboard-plan="${esc(s.id)}">Ajustar PDVs</button>`:''}</div></td></tr>`).join('')}</tbody></table></div><div class="branch-pagination"><span>${d.totals.stores} loja(s) · Página ${dashboardPage} de ${pages}</span><div class="actions"><button id="dashboardPrevious" ${dashboardPage===1?'disabled':''}>Anterior</button><button id="dashboardNext" ${dashboardPage===pages?'disabled':''}>Próxima</button></div></div>`:'<div class="empty">Nenhuma filial ativa neste recorte. Cadastre ou ative as lojas para iniciar o acompanhamento.</div>';
  if(stores.length){$('dashboardPrevious').onclick=()=>d.compact?refreshDashboard(dashboardPage-1):(dashboardPage--,renderDashboard());$('dashboardNext').onclick=()=>d.compact?refreshDashboard(dashboardPage+1):(dashboardPage++,renderDashboard())}
  document.querySelectorAll('[data-dashboard-store]').forEach(b=>b.onclick=()=>dashboardStore(b.dataset.dashboardStore));document.querySelectorAll('[data-dashboard-plan]').forEach(b=>b.onclick=()=>dashboardPlan(b.dataset.dashboardPlan));
  if(typeof renderExecutiveDashboard==='function')renderExecutiveDashboard(d);
@@ -50,13 +50,13 @@ function renderApprovalTrend(container, trend, days=14, expanded=false, dimensio
  const dates=[...new Set([0,Math.round((rows.length-1)/3),Math.round((rows.length-1)*2/3),rows.length-1])];
  const graphicId='approval-'+(container.id||'trend').replace(/[^a-zA-Z0-9_-]/g,'');
  container.innerHTML=`<div class="approval-trend approval-trend-depth">
-  <div class="approval-trend-header"><div><h2>Evolução acumulada do Orion OK</h2>
+  <div class="approval-trend-header"><div><h2>Evolução acumulada do Novo PDV OK</h2>
    <p>${last?`${date(rows[0].day)} a ${date(last.day)} · PDVs com data de aprovação identificada`:''}</p></div>
    <div class="actions" aria-label="Período da curva">${[7,14,30].map(period=>`<button type="button" data-trend-days="${period}" aria-pressed="${period===days}">${period} dias</button>`).join('')}${expanded?'':'<button type="button" data-trend-expand>⛶ Ampliar gráfico</button>'}</div>
   </div>
   ${last?`<div class="approval-trend-stage">
-   <div class="approval-trend-summary"><div><span>Orion OK acumulado</span><strong>${number(total)} <small>PDVs</small></strong></div><div><span>Aprovações no período</span><strong>+${number(periodTotal)}</strong></div></div>
-   <div class="approval-trend-plot"><svg class="approval-trend-chart" width="${chartWidth}" height="${chartHeight}" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="Evolução acumulada de PDVs Orion OK, de ${date(rows[0].day)} a ${date(last.day)}. Total ${number(total)}.">
+   <div class="approval-trend-summary"><div><span>Novo PDV OK acumulado</span><strong>${number(total)} <small>PDVs</small></strong></div><div><span>Aprovações no período</span><strong>+${number(periodTotal)}</strong></div></div>
+   <div class="approval-trend-plot"><svg class="approval-trend-chart" width="${chartWidth}" height="${chartHeight}" viewBox="0 0 ${chartWidth} ${chartHeight}" role="img" aria-label="Evolução acumulada de Novos PDVs OK, de ${date(rows[0].day)} a ${date(last.day)}. Total ${number(total)}.">
     <defs>
      <linearGradient id="${graphicId}-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity=".18"/><stop offset="100%" stop-color="#ffffff" stop-opacity=".03"/></linearGradient>
      <linearGradient id="${graphicId}-line"><stop stop-color="#ffffff"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
@@ -81,7 +81,7 @@ function renderApprovalTrend(container, trend, days=14, expanded=false, dimensio
   <div class="approval-trend-detail"><output data-trend-detail aria-live="polite"></output>
    <input type="range" min="0" max="${rows.length-1}" value="${rows.length-1}" aria-label="Selecionar dia da evolução"></div>`:
   '<p class="empty">Sem aprovações com data identificada no recorte.</p>'}
-  <p class="muted dashboard-small">Conta os PDVs atualmente Orion OK por data de aprovação, incluindo o saldo anterior ao período.</p>
+  <p class="muted dashboard-small">Conta os PDVs atualmente Novo PDV OK por data de aprovação, incluindo o saldo anterior ao período.</p>
  </div>`;
  container.querySelectorAll('[data-trend-days]').forEach(button=>{
   button.onclick=()=>{renderApprovalTrend(container,trend,Number(button.dataset.trendDays),expanded);container.querySelector('[aria-pressed="true"]').focus()};
@@ -142,7 +142,7 @@ function renderApprovalTrend(container, trend, days=14, expanded=false, dimensio
 }
 async function dashboardStore(id){
  let s=dashboardData.stores.find(s=>s.id===id);if(!s&&dashboardData.compact){try{s=await api('/api/dashboard/store/'+encodeURIComponent(id))}catch(e){toast(e.message);return}}if(!s)return;
- modal(`<h2>${esc(s.code)} · ${esc(s.name)}</h2><p>${s.ok} de ${s.expected} PDVs Orion OK · ${s.pending} pendente(s)</p><div class="report-table-wrap"><table class="branch-table"><thead><tr><th>PDV</th><th>Situação atual</th><th>Processos</th><th>Execução</th></tr></thead><tbody>${s.machines.map(m=>`<tr><td><b>${esc(m.pdv)}</b></td><td>${esc(m.status)}${m.rejection_reason?'<br>'+esc(m.rejection_reason):''}</td><td>${m.completed} / 11</td><td>${m.cutover_id?`<button data-dashboard-open="${esc(m.cutover_id)}">Abrir</button>`:'Não iniciada'}</td></tr>`).join('')}</tbody></table></div>`);
+ modal(`<h2>${esc(s.code)} · ${esc(s.name)}</h2><p>${s.ok} de ${s.expected} Novos PDVs OK · ${s.pending} pendente(s)</p><div class="report-table-wrap"><table class="branch-table"><thead><tr><th>PDV</th><th>Situação atual</th><th>Processos</th><th>Execução</th></tr></thead><tbody>${s.machines.map(m=>`<tr><td><b>${esc(m.pdv)}</b></td><td>${esc(pdvLabel(m.status))}${m.rejection_reason?'<br>'+esc(m.rejection_reason):''}</td><td>${m.completed} / 11</td><td>${m.cutover_id?`<button data-dashboard-open="${esc(m.cutover_id)}">Abrir</button>`:'Não iniciada'}</td></tr>`).join('')}</tbody></table></div>`);
  document.querySelectorAll('[data-dashboard-open]').forEach(b=>b.onclick=async()=>{if(!await switchBranch(id))return;await loadExecution(b.dataset.dashboardOpen);$('modal').close();document.querySelector('[data-view="run"]').click()});
 }
 async function dashboardPlan(id){return editBranchPdvPlan(id)}
@@ -166,13 +166,13 @@ async function editBranchPdvPlan(id){
 async function executiveDownload(){
  if(!dashboardData)return;const button=$('dashboardPdf');button.disabled=true;
  try{const response=await fetch('/api/dashboard/executive.pdf?'+new URLSearchParams(dashboardData.filters),{credentials:'same-origin'});if(!response.ok){const data=await response.json();throw Error(data.error||'Falha ao gerar relatório.')}
- const url=URL.createObjectURL(await response.blob()),a=document.createElement('a');a.href=url;a.download='Relatorio_Executivo_PDV_Orion.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const url=URL.createObjectURL(await response.blob()),a=document.createElement('a');a.href=url;a.download='Relatorio_Executivo_Novo_PDV.pdf';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }catch(e){toast(e.message)}finally{button.disabled=false}
 }
 async function dashboardCsv(){
- if(!dashboardData)return;let exportData=dashboardData;try{if(exportData.compact)exportData=await api('/api/dashboard?'+dashboardQuery())}catch(e){toast(e.message);return}const rows=[['Filial','Loja','PDV','Situação','Orion OK','Atualizado em'],...exportData.machines.map(m=>[m.code,m.name,m.pdv,m.status,m.ok?'Sim':'Não',m.updated_at||''])];
+ if(!dashboardData)return;let exportData=dashboardData;try{if(exportData.compact)exportData=await api('/api/dashboard?'+dashboardQuery())}catch(e){toast(e.message);return}const rows=[['Filial','Loja','PDV','Situação','Novo PDV OK','Atualizado em'],...exportData.machines.map(m=>[m.code,m.name,m.pdv,pdvLabel(m.status),m.ok?'Sim':'Não',m.updated_at||''])];
  const cell=value=>{let text=String(value??'');if(/^\s*[=+@-]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"'};
- const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='Evolucao_PDV_Orion.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(cell).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='Evolucao_Novo_PDV.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function initDashboard(){
  const nav=document.createElement('button');nav.id='dashboardNav';nav.textContent='▥ Dashboard';nav.onclick=showDashboard;document.querySelector('.nav').prepend(nav);
@@ -184,9 +184,9 @@ async function dashboardMachines(focus,page=1){
  if(!dashboardData)return;
  const rolloutStatus={'PDVs implantados':'deployed','Pendentes de implantação':'undeployed'}[focus];
  if(dashboardData.compact||rolloutStatus){
-  const status=rolloutStatus||{'Virados e Orion OK':'ok','PDVs pendentes':'pending','Lojas completas':'stores_ok','PDVs previstos':'all'}[focus]||focus;
+  const status=rolloutStatus||{'Virados e Novo PDV OK':'ok','PDVs pendentes':'pending','Lojas completas':'stores_ok','PDVs previstos':'all'}[focus]||focus;
   const query=new URLSearchParams(rolloutStatus?dashboardData.filters:dashboardQuery());
-  modal(`<h2>${esc(focus)}</h2><div><label for="machineStoreSearch">Pesquisar loja</label><input id="machineStoreSearch" type="search" maxlength="200" placeholder="Digite o código ou nome da loja" autocomplete="off"></div><div id="machineResults" role="region" aria-label="PDVs encontrados" aria-busy="true"></div>`);
+  modal(`<h2>${esc(pdvLabel(focus))}</h2><div><label for="machineStoreSearch">Pesquisar loja</label><input id="machineStoreSearch" type="search" maxlength="200" placeholder="Digite o código ou nome da loja" autocomplete="off"></div><div id="machineResults" role="region" aria-label="PDVs encontrados" aria-busy="true"></div>`);
   const input=$('machineStoreSearch'),host=$('machineResults');
   let timer,revision=0;
   async function loadPage(nextPage){
@@ -211,13 +211,13 @@ async function dashboardMachines(focus,page=1){
   return;
  }
  const complete=new Set(dashboardData.stores.filter(s=>s.pending===0).map(s=>s.id));
- const machines=dashboardData.machines.filter(m=>focus==='Virados e Orion OK'?m.ok:focus==='PDVs pendentes'?!m.ok:focus==='Lojas completas'?complete.has(m.branch_id):true),pages=Math.max(1,Math.ceil(machines.length/40)),rows=machines.slice((page-1)*40,page*40);
+ const machines=dashboardData.machines.filter(m=>focus==='Virados e Novo PDV OK'?m.ok:focus==='PDVs pendentes'?!m.ok:focus==='Lojas completas'?complete.has(m.branch_id):true),pages=Math.max(1,Math.ceil(machines.length/40)),rows=machines.slice((page-1)*40,page*40);
  renderMachinePage(focus,{rows,page,pages,total:machines.length});
 }
 function renderMachinePage(focus,{rows,page,pages,total},rollout=false,host=null,navigate=null){
  const showOrganization=rollout&&focus==='PDVs implantados';
- const content=`<p role="status">${total} PDV(s) no recorte atual · Página ${page} de ${pages}</p><div class="report-table-wrap"><table class="branch-table${showOrganization?' machine-list-organization':''}"><thead><tr><th>Filial / PDV</th>${showOrganization?'<th>GGR</th><th>GR</th><th>DIV</th>':''}<th>Situação</th>${rollout?'<th>Versão</th><th>Data da implantação</th>':''}<th>Ação</th></tr></thead><tbody>${rows.map((m,i)=>`<tr><td><b>${esc(m.code)} · PDV ${esc(m.pdv)}</b><span>${esc(m.name)}</span></td>${showOrganization?`<td>${esc(m.ggr||'Não informado')}</td><td>${esc(m.gr||'Não informado')}</td><td>${esc(m.division||'Não informado')}</td>`:''}<td>${esc(m.status)}</td>${rollout?`<td>${esc(m.installed_version||'—')}</td><td>${m.deployed_at?esc(m.deployed_at.split('-').reverse().join('/')):'—'}</td>`:''}<td><button data-machine-index="${i}">Ver loja / execução</button></td></tr>`).join('')||`<tr><td colspan="${showOrganization?8:rollout?5:3}">Nenhum PDV neste filtro.</td></tr>`}</tbody></table></div><div class="actions"><button id="machinePrevious" ${page<=1?'disabled':''}>Anterior</button><button id="machineNext" ${page>=pages?'disabled':''}>Próxima</button></div>`;
- if(host)host.innerHTML=content;else modal(`<h2>${esc(focus)}</h2>`+content);
+ const content=`<p role="status">${total} PDV(s) no recorte atual · Página ${page} de ${pages}</p><div class="report-table-wrap"><table class="branch-table${showOrganization?' machine-list-organization':''}"><thead><tr><th>Filial / PDV</th>${showOrganization?'<th>GGR</th><th>GR</th><th>DIV</th>':''}<th>Situação</th>${rollout?'<th>Versão</th><th>Data da implantação</th>':''}<th>Ação</th></tr></thead><tbody>${rows.map((m,i)=>`<tr><td><b>${esc(m.code)} · PDV ${esc(m.pdv)}</b><span>${esc(m.name)}</span></td>${showOrganization?`<td>${esc(m.ggr||'Não informado')}</td><td>${esc(m.gr||'Não informado')}</td><td>${esc(m.division||'Não informado')}</td>`:''}<td>${esc(pdvLabel(m.status))}</td>${rollout?`<td>${esc(m.installed_version||'—')}</td><td>${m.deployed_at?esc(m.deployed_at.split('-').reverse().join('/')):'—'}</td>`:''}<td><button data-machine-index="${i}">Ver loja / execução</button></td></tr>`).join('')||`<tr><td colspan="${showOrganization?8:rollout?5:3}">Nenhum PDV neste filtro.</td></tr>`}</tbody></table></div><div class="actions"><button id="machinePrevious" ${page<=1?'disabled':''}>Anterior</button><button id="machineNext" ${page>=pages?'disabled':''}>Próxima</button></div>`;
+ if(host)host.innerHTML=content;else modal(`<h2>${esc(pdvLabel(focus))}</h2>`+content);
  $('machinePrevious').onclick=()=>navigate?navigate(page-1):dashboardMachines(focus,page-1);$('machineNext').onclick=()=>navigate?navigate(page+1):dashboardMachines(focus,page+1);
  document.querySelectorAll('[data-machine-index]').forEach(b=>b.onclick=async()=>{const m=rows[Number(b.dataset.machineIndex)];if(rollout){await openCentralFromDashboard(m.branch_id,m.pdv);return}if(!await switchBranch(m.branch_id))return;if(m.cutover_id)await loadExecution(m.cutover_id);$('modal').close();document.querySelector('[data-view="run"]').click();});
 }

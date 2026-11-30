@@ -45,9 +45,9 @@ def create_report(source, state, saved):
     status,count,blocked=summarize(state,bool(review),[t['id'] for t in all_tasks])
     pending_count=len(all_tasks)-count
     percent=round(count/len(all_tasks)*100) if all_tasks else 0
-    status_label='Orion OK' if status=='Concluído' else status.upper() if review else status
+    status_label='Novo PDV OK' if status=='Concluído' else status.upper() if review else status
     reference=meta.get('branch') or 'Filial não informada'
-    phase_groups=[('Preparação do Orion',source['orion'][:3]),('Retirada do Linx',source['linx']),('Instalação e testes do Orion',source['orion'][3:])]
+    phase_groups=[('Preparação do Novo PDV',source['orion'][:3]),('Retirada do PDV anterior',source['linx']),('Instalação e testes do Novo PDV',source['orion'][3:])]
 
     def table(rows, widths, *rules):
         result=Table(rows,colWidths=widths,hAlign='LEFT')
@@ -73,7 +73,7 @@ def create_report(source, state, saved):
         p('Resumo do cutover por PDV','Title'),
         p(reference+(('  ·  '+meta['branch_name']) if meta.get('branch_name') else ''),'Badge'),
         Spacer(1,3*mm),
-        table([[metric('PDV NOVO · ORION',meta.get('pdv') or '—','Numeração da implantação'),
+        table([[metric('NOVO PDV',meta.get('pdv') or '—','Numeração da implantação'),
                 metric('PDV ANTIGO · LINX',inventory.get('legacy_pdv') or '—','Numeração de origem'),
                 metric('AVANÇO DO CHECKLIST',f'{percent}%',f'{count} de {len(all_tasks)} processos concluídos')]],
               [WIDTH/3]*3,('BACKGROUND',(0,0),(-1,-1),surface),('LINEAFTER',(0,0),(1,0),.6,line)),
@@ -101,7 +101,7 @@ def create_report(source, state, saved):
     elements.append(columns(identity,[p('Avanço por fase','SectionHeading'),progress],(410,430)))
     elements.append(p('Aceites e próximos passos','SectionHeading'))
     approvals=[]
-    for key,label in [('linx','GO da retirada'),('orion','Aceite Orion')]:
+    for key,label in [('linx','GO da retirada'),('orion','Aceite Novo PDV')]:
         decision=state.get('decisions',{}).get(key,{})
         value=decision.get('value') or 'Pendente'
         owner=decision.get('owner') or 'Responsável não informado'
@@ -114,7 +114,7 @@ def create_report(source, state, saved):
     retirada_ok=retirada.get('value')=='GO' and all(retirada.get(k) for k in ['owner','at'])
     pending=[t['title'] for t in source['orion'][:3]+source['linx']+source['orion'][3:] if tasks.get(t['id'],{}).get('status')!='Concluído']
     if review:elements.append(p('Próxima ação: solicitar a revisão ou a exclusão a um Administrador ou Operador.','BodySmall'))
-    elif all(tasks.get(t['id'],{}).get('status')=='Concluído' for t in source['orion'][:3]+source['linx']) and not retirada_ok:elements.append(p('Próxima ação: conferir e registrar o GO da retirada antes da instalação do Orion.','BodySmall'))
+    elif all(tasks.get(t['id'],{}).get('status')=='Concluído' for t in source['orion'][:3]+source['linx']) and not retirada_ok:elements.append(p('Próxima ação: conferir e registrar o GO da retirada antes da instalação do Novo PDV.','BodySmall'))
     elif pending:elements.append(p('Próxima ação: '+pending[0]+'.','BodySmall'))
     elif status!='Concluído':elements.append(p('Próxima ação: conferir os aceites e registrar as liberações pendentes.','BodySmall'))
     elements.extend([PageBreak(),p('Checklist detalhado','Title')])
@@ -135,7 +135,7 @@ def create_report(source, state, saved):
             if record.get('start') or record.get('duration'):elements.append(p('Início previsto: '+record.get('start','Não informado')+' | Duração: '+record.get('duration','Não informada')+' min','MutedLine'))
             elements.append(Spacer(1,2*mm))
     elements.append(p('Decisões e liberação','SectionHeading'))
-    for key,label in [('linx','Entrega do Linx'),('orion','Aceite do Orion')]:
+    for key,label in [('linx','Entrega do PDV anterior'),('orion','Aceite do Novo PDV')]:
         decision=state.get('decisions',{}).get(key,{})
         block=[p(label+': '+decision.get('value','Pendente'),'Heading4')]
         for k,caption in [('owner','Responsável'),('at','Data / hora informada')]:

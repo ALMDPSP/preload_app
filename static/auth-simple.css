@@ -1,0 +1,55 @@
+/* Product identity only, centered on the login and verification screens. */
+.login-page .login-shell {
+  grid-template-columns: minmax(0,1fr);
+  max-width: 460px;
+}
+.login-page .login-story {
+  min-height: 0;
+  padding: 28px 24px;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+.login-page .auth-brand { width: 100%; }
+.login-page .alm-auth-frame,
+.verification-page .alm-verification-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+}
+.login-page .cutover-wordmark,
+.verification-page .cutover-wordmark {
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  white-space: normal;
+  text-align: center;
+}
+.login-page .alm-auth-frame .cutover-wordmark strong {
+  font-size: clamp(26px, 3.4vw, 40px);
+  line-height: 1.2;
+}
+.verification-page .alm-verification-brand .cutover-wordmark strong {
+  font-size: clamp(25px, 3vw, 32px);
+  line-height: 1.2;
+}
+@media(max-width:760px) {
+  .login-page .login-shell { max-width: 430px; }
+  .login-page .login-story { padding: 25px 18px; }
+  .login-page .login-story .alm-auth-frame,
+  .verification-page .alm-verification-brand {
+    align-items: center;
+    justify-content: center;
+  }
+  .login-page .login-story .cutover-wordmark,
+  .verification-page .alm-verification-brand .cutover-wordmark {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  .login-page .login-story .cutover-wordmark strong { font-size: 27px; }
+}

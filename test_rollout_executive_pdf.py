@@ -36,7 +36,7 @@ def test_pdf_all_saved_rollout_and_cutover_current_data(isolated):
                   'Lojas atualizadas','Lojas totalmente','Pendências abertas','Avanço do rollout','Prioridade executiva'):
         assert label in first_page
     text='\n'.join(p.extract_text() for p in reader.pages)
-    for value in ['Relatório executivo','Visão geral do rollout','Evolução acumulada do Orion OK']:
+    for value in ['Relatório executivo','Visão geral do rollout','Evolução acumulada do Novo PDV OK']:
         assert value in text
     for removed in ['Não imprimir observações completas','Lojas com todos os PDVs Orion OK','Aprovações nos últimos 7 dias','Considera PDVs atualmente Orion OK','com prazo vencido na rede','Cobertura e versões','Atenção e atualizações']:
         assert removed not in text
@@ -55,7 +55,7 @@ def test_pdf_completed_store_card_matches_dashboard_and_requires_every_pdv(isola
         assert response.status_code==200
         reader=PdfReader(io.BytesIO(response.data));assert len(reader.pages)==3
         text=' '.join(reader.pages[1].extract_text().split())
-        match=re.search(r'Lojas totalmente viradas (\d+) Todos os PDVs previstos Orion OK',text)
+        match=re.search(r'Lojas totalmente viradas (\d+) Todos os novos PDVs previstos OK',text)
         assert match,text
         value=int(match[1])
         assert value==client.get('/api/dashboard?compact=1').json['totals']['stores_ok']

@@ -1,3 +1,11 @@
+# v5.1.38 — Novo PDV e acesso simplificado
+
+- Textos de interface, gráficos e PDFs identificados como Novo PDV.
+- Login e MFA com apenas Cutover online centralizado na identificação.
+- Removidos slogan, texto promocional e referência Linx Agiliza → Orion do login.
+- Preservadas as chaves internas e os registros existentes, incluindo critérios de aprovação e MFA.
+- Envie a base completa com release-assets.zip fechado na raiz do GitHub.
+
 # v5.1.37 — Identificação Cutover online
 
 - Removida a marca DPSP do menu, login e MFA.

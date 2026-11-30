@@ -92,7 +92,7 @@ def create_rollout_executive_pdf(data):
         label(15,111,'Avanço do rollout',13,True,colors.white)
         label(208,111,'Atenção no rollout',13,True,colors.white)
         graphic.add(Line(192,19,192,117,strokeColor=track))
-        for y, name, value, color in [(82,'Implantação',installed,PALE),(43,'Orion OK',ok,PALE)]:
+        for y, name, value, color in [(82,'Implantação',installed,PALE),(43,'Novo PDV OK',ok,PALE)]:
             label(14,y,name)
             unit = ' PDV' if value == 1 else ' PDVs'
             label(177,y,n(value)+unit+' | '+rate(value,expected),8,True,colors.white,'end')
@@ -100,13 +100,16 @@ def create_rollout_executive_pdf(data):
             ratio = min(1,value/expected) if expected else 0
             if ratio:
                 graphic.add(Rect(14,y-12,162*ratio,5,fillColor=color,strokeColor=None))
-        risks = [(max(0,installed-ok),'Implantados','sem Orion OK'),
+        risks = [(max(0,installed-ok),'Implantados','sem Novo PDV OK'),
                  (delayed,'PDVs','atrasados'),(critical,'Pendências','críticas')]
         for i,(value, first, second) in enumerate(risks):
             x = 209+i*64
             label(x,70,n(value),17,True,colors.white)
             label(x,48,first)
-            label(x,34,second)
+            if i==0:
+                label(x,36,'sem Novo PDV',7)
+                label(x,24,'OK',7)
+            else:label(x,34,second)
         return graphic
 
     def approval_chart(trend):
@@ -149,7 +152,7 @@ def create_rollout_executive_pdf(data):
     elif e['overdue_pdvs']:
         focus = 'Priorizar '+n(e['overdue_pdvs'])+' PDV(s) com prazo vencido.'
     elif gap:
-        focus = 'Validar '+n(gap)+' PDV(s) implantado(s) que aguardam Orion OK.'
+        focus = 'Validar '+n(gap)+' PDV(s) implantado(s) que aguardam Novo PDV OK.'
     elif b['pdvs_pending']:
         focus = 'Avançar a implantação dos PDVs pendentes.'
     elif b['pdvs_expected']:
@@ -162,7 +165,7 @@ def create_rollout_executive_pdf(data):
         ('PDVs implantados',b['pdvs_deployed'],rate(b['pdvs_deployed'],b['pdvs_expected'])+' do parque',colors.HexColor('#e9f6f0')),
         ('PDVs pendentes',b['pdvs_pending'],'Aguardam implantação',colors.HexColor('#fff6e4')),
         ('Lojas atualizadas',b['stores_updated'],n(b['stores_updated'])+' de '+n(b['stores_expected'])+' lojas',BG),
-        ('Lojas totalmente viradas',t.get('stores_ok',0),'Todos os PDVs previstos Orion OK',colors.HexColor('#f0f7ff')),
+        ('Lojas totalmente viradas',t.get('stores_ok',0),'Todos os novos PDVs previstos OK',colors.HexColor('#f0f7ff')),
         ('Pendências abertas',network['open_issues'],'',colors.HexColor('#fcf0f2')),
     ]
     flow = [
@@ -170,7 +173,7 @@ def create_rollout_executive_pdf(data):
         p('Posição em '+stamp(data['generated_at'])+' (Brasília)','muted'),
         headline_cards(cards),Spacer(1,16),
         columns(
-            [p('Evolução acumulada do Orion OK','h'),approval_chart(data['trend']),
+            [p('Evolução acumulada do Novo PDV OK','h'),approval_chart(data['trend']),
              p('Últimos 14 dias, com saldo anterior.','muted')],
             [Spacer(1,12),rollout_progress(b['pdvs_expected'],b['pdvs_deployed'],t['ok'],e['overdue_pdvs'],e['critical_issues']),
              p('Prioridade executiva','h'),p(focus)],
@@ -195,7 +198,7 @@ def create_rollout_executive_pdf(data):
     active=[row for row in groups if row['pdvs_deployed'] or row['pdvs_ok']]
     flow.extend([PageBreak(),p('Resumo por DIV, GGR e GR','title'),
         p('Lojas totalmente viradas: '+n(t.get('stores_ok',0))+' de '+n(b['stores_expected'])+
-          ' | Todos os PDVs previstos devem estar Orion OK.','muted')])
+          ' | Todos os PDVs previstos devem estar Novo PDV OK.','muted')])
     if active:
         rows=[]
         for row in active:
@@ -203,13 +206,13 @@ def create_rollout_executive_pdf(data):
                 [p(n(row['stores_complete'])+' / '+n(row['stores_expected']),'cell'),
                  p(n(row['pdvs_ok'])+' / '+n(row['pdvs_expected']),'cell'),
                  p(rate(row['pdvs_ok'],row['pdvs_expected']),'cell')])
-        flow.append(org_table(['DIV','GGR','GR','Lojas viradas / total','PDVs Orion OK / total','Avanço Orion OK'],
+        flow.append(org_table(['DIV','GGR','GR','Lojas viradas / total','Novos PDVs OK / total','Avanço Novo PDV OK'],
             rows,[160,170,190,120,120,96]))
         omitted=len(groups)-len(active)
         if omitted:flow.append(p(n(omitted)+' grupo(s) sem implantação registrada, incluídos nos totais da visão geral.','muted'))
     else:
         flow.append(p('Nenhuma implantação registrada no escopo.','muted'))
-    return build_report(flow,'Relatório executivo','Rollout PDV Orion',
+    return build_report(flow,'Relatório executivo','Rollout Novo PDV',
                         'Posição em '+stamp(data['generated_at'])+' (Brasília)')
 
 def download_rollout_executive(core):
@@ -222,4 +225,4 @@ def download_rollout_executive(core):
     if period:data['period_summary']=period
     stamp=datetime.fromisoformat(data['generated_at']).astimezone(ZoneInfo('America/Sao_Paulo')).strftime('%Y-%m-%d_%H-%M')
     return send_file(create_rollout_executive_pdf(data),mimetype='application/pdf',as_attachment=True,
-                     download_name='Executivo_Rollout_PDV_Orion_'+stamp+'.pdf',max_age=0)
+                     download_name='Executivo_Rollout_Novo_PDV_'+stamp+'.pdf',max_age=0)

@@ -158,7 +158,7 @@ def register_dashboard(app,core):
     @app.get('/api/dashboard/executive.pdf')
     def executive():
         from executive_report import create_executive_pdf
-        return send_file(create_executive_pdf(dashboard_data(core,request.args.get('q','')[:200],request.args.get('uf','').upper()[:2],summary_only=True)),mimetype='application/pdf',as_attachment=True,download_name='Relatorio_Executivo_PDV_Orion.pdf',max_age=0)
+        return send_file(create_executive_pdf(dashboard_data(core,request.args.get('q','')[:200],request.args.get('uf','').upper()[:2],summary_only=True)),mimetype='application/pdf',as_attachment=True,download_name='Relatorio_Executivo_Novo_PDV.pdf',max_age=0)
     @app.get('/api/branches/<id>/pdv-plan')
     def get_plan(id):
         with db() as c:
