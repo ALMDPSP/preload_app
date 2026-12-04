@@ -103,6 +103,9 @@ def init_db(log=None):
         migrate_rollout_base(c,bool(DATABASE))
         from rollout_management import migrate_management
         migrate_management(c,postgres=bool(DATABASE))
+        from pdv_reference import migrate_quantities
+        quantities=migrate_quantities(c,postgres=bool(DATABASE))
+        report(f'Quantidades de PDV atualizadas pela planilha: {quantities}.')
         report(f'Filiais conferidas. Vínculos migrados: {migrated}. Conferindo usuários...')
         email = os.getenv('ADMIN_EMAIL', '').strip().lower()
         password = os.getenv('ADMIN_PASSWORD', '')

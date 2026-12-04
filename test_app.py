@@ -16,6 +16,9 @@ def isolated(tmp_path,monkeypatch):
     monkeypatch.setenv('SQLITE_PATH',str(tmp_path/'test.sqlite'))
     clock=[1800000000.0]
     monkeypatch.setattr(time,'time',lambda:clock[0])
+    # Default-plan regressions use fallback; spreadsheet coverage is separate.
+    import pdv_reference
+    monkeypatch.setattr(pdv_reference,'QUANTITIES',{})
     module.init_db()
     return clock
 

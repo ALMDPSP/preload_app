@@ -168,6 +168,8 @@ def register_branch_import(app,core):
                 created=[(secrets.token_hex(16),r['code'],r['name'],r['city'],r['uf'],r['active'],r['opening_soon'],now()) for r in writes if r['action']=='new']
                 updated=[(r['name'],r['city'],r['uf'],r['active'],r['opening_soon'],r['before']['id']) for r in writes if r['action']=='update']
                 if created:c.executemany('INSERT INTO ct_branches (id,code,name,city,uf,active,opening_soon,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)',created)
+                from pdv_reference import seed_created_branches
+                seed_created_branches(c,[{'id':row[0],'code':row[1]} for row in created])
                 if updated:c.executemany('UPDATE ct_branches SET name=%s,city=%s,uf=%s,active=%s,opening_soon=%s WHERE id=%s',updated)
                 result={'created':len(created),'updated':len(updated),'ignored':sum(r['action']=='ignored' for r in plan),'unchanged':sum(r['action']=='unchanged' for r in plan)}
                 audit(c,g.user['email'],'importação de filiais',detail={**result,'import_id':uid,'mode':staged['mode']})

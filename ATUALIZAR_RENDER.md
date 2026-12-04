@@ -1,3 +1,15 @@
+# v5.1.39 — PDVs por filial
+
+- Referência com as 1.675 quantidades da planilha PDV_Lojas.xlsx, sem importar dados de transações.
+- Filiais: quantidade e lista dos PDVs com botão Editar quantidade / números.
+- Na primeira inicialização, aplica a quantidade da planilha apenas às lojas sem registros operacionais e sem plano personalizado. Lojas não encontradas continuam com 5.
+- Lojas com cutovers, implantação, atribuição, cronograma ou pendência preservam o plano atual (padrão 5). Nenhum checklist, usuário, aceite ou histórico é excluído.
+- A planilha tem apenas LOJA e QTD_PDVS. A lista inicial usa 01 até a quantidade prevista. Confira e edite os números reais em Filiais antes de iniciar; no cutover existente use a alteração de numeração já disponível.
+- A aplicação é única: reinícios não desfazem os ajustes manuais posteriores.
+- Novas filiais cadastradas ou importadas recebem a referência automaticamente, quando disponível.
+- Dashboard, cutover e relatórios usam o mesmo plano. Loja totalmente virada exige todos os PDVs previstos Novo PDV OK.
+- Envie também pdv_reference.py, store_pdv_quantities.json e release-assets.zip fechado.
+
 # v5.1.38 — Novo PDV e acesso simplificado
 
 - Textos de interface, gráficos e PDFs identificados como Novo PDV.

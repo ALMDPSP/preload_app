@@ -74,7 +74,7 @@ def create_report(source, state, saved):
         p(reference+(('  ·  '+meta['branch_name']) if meta.get('branch_name') else ''),'Badge'),
         Spacer(1,3*mm),
         table([[metric('NOVO PDV',meta.get('pdv') or '—','Numeração da implantação'),
-                metric('PDV ANTIGO · LINX',inventory.get('legacy_pdv') or '—','Numeração de origem'),
+                metric('PDV ANTERIOR',inventory.get('legacy_pdv') or '—','Numeração de origem'),
                 metric('AVANÇO DO CHECKLIST',f'{percent}%',f'{count} de {len(all_tasks)} processos concluídos')]],
               [WIDTH/3]*3,('BACKGROUND',(0,0),(-1,-1),surface),('LINEAFTER',(0,0),(1,0),.6,line)),
         Spacer(1,2*mm),

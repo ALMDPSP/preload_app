@@ -58,7 +58,7 @@ def test_central_pdv_numbers_save_atomically_and_appear_in_report(isolated):
     assert any(row['action']=='renumeração de PDV' for row in c.get('/api/cutovers/'+id+'/audit').json)
     pdf=c.get('/api/cutovers/'+id+'/pdf?version='+str(before['version']))
     pages=PdfReader(io.BytesIO(pdf.data)).pages
-    assert all(label in pages[1].extract_text() for label in ['PDV NOVO', 'PDV ANTIGO', '0023', 'Avanço por fase'])
+    assert all(label in pages[1].extract_text() for label in ['NOVO PDV', 'PDV ANTERIOR', '0023', 'Avanço por fase'])
     assert any('Validado no caixa' in page.extract_text() for page in pages[1:])
 
     base=form(c,b);machine=next(row for row in base['machines'] if row['pdv']=='15')
@@ -169,7 +169,7 @@ def test_period_pdf_and_invalid_period(isolated):
     c=admin(isolated);create(c)
     r=c.get('/api/reports/rollout-executive.pdf?from=2026-11-01&to=2026-11-10')
     assert r.status_code==200
-    pdf=PdfReader(io.BytesIO(r.data));assert len(pdf.pages)==2
+    pdf=PdfReader(io.BytesIO(r.data));assert len(pdf.pages)==3
     text=' '.join(' '.join(p.extract_text() for p in pdf.pages).split())
     assert 'Visão geral do rollout' in text and 'Resultado do período' not in text
     assert c.get('/api/reports/rollout-executive.pdf?from=2026-12-01&to=2026-11-10').status_code==400

@@ -34,6 +34,6 @@ def test_central_operator_can_grant_acceptance_and_pdf_has_pdv_summary(isolated)
     assert 'Orion Central' in first and 'Implantado' in first
     assert form(c,b)['machines'][0]['status']=='Implantado'
     assert form(c,b)['machines'][1]['status']=='Pendente'
-    assert 'Avanço por fase' in first and 'GO da retirada' in first and 'Aceite Orion' in first
+    assert 'Avanço por fase' in first and 'GO da retirada' in first and 'Aceite Novo PDV' in first
     assert 'Próxima ação' in first
     assert any('Checklist detalhado' in page.extract_text() for page in pdf.pages[1:])

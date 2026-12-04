@@ -51,7 +51,8 @@ def register_branches(app,core):
     def branches():
         if request.method=='GET':
             with db() as c:rows=c.execute('SELECT b.*,COUNT(l.cutover_id) AS cutover_count FROM ct_branches b LEFT JOIN ct_cutover_branch l ON l.branch_id=b.id WHERE b.needs_review=0 OR l.cutover_id IS NOT NULL GROUP BY b.id,b.code,b.name,b.city,b.uf,b.active,b.needs_review,b.created_at,b.opening_soon ORDER BY b.needs_review DESC,b.code').fetchall()
-            return jsonify([dict(r) for r in rows])
+            with db() as c:plans={r['branch_id']:json.loads(r['pdvs']) for r in c.execute('SELECT branch_id,pdvs FROM ct_branch_pdv_plan').fetchall()}
+            return jsonify([{**dict(r),'pdvs':plans.get(r['id'],['01','02','03','04','05']),'pdv_count':len(plans.get(r['id'],['01','02','03','04','05']))} for r in rows])
         if g.user['role'] not in ROLLOUT_EDITOR_ROLES:return error('Somente Administrador, Operador ou Gestor pode cadastrar filiais.',403)
         body=request.get_json() or {};code=str(body.get('code','')).strip().upper()
         if not re.fullmatch(r'[A-Z0-9][A-Z0-9_-]{1,29}',code):return error('Informe um código de filial de 2 a 30 caracteres, como VD266 ou L2621.')
@@ -63,6 +64,8 @@ def register_branches(app,core):
             uid=secrets.token_hex(16)
             row=c.execute('INSERT INTO ct_branches (id,code,name,city,uf,active,opening_soon,created_at) VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(code) DO NOTHING',(uid,code,name,city,uf,active,opening,now()))
             if row.rowcount!=1:return error('Essa filial já está cadastrada. Selecione-a na lista.',409)
+            from pdv_reference import seed_branch
+            seed_branch(c,{'id':uid,'code':code})
             audit(c,g.user['email'],'cadastro de filial',detail={'id':uid,'code':code,'name':name})
         return jsonify(id=uid,code=code),201
 
