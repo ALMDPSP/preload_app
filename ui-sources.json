@@ -58,5 +58,8 @@
   },
   {
     "src": "static/management.js"
+  },
+  {
+    "src": "static/rollout-control.js"
   }
 ]

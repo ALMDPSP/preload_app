@@ -103,6 +103,8 @@ def init_db(log=None):
         migrate_rollout_base(c,bool(DATABASE))
         from rollout_management import migrate_management
         migrate_management(c,postgres=bool(DATABASE))
+        from rollout_control import migrate_control
+        migrate_control(c)
         from pdv_reference import migrate_quantities
         quantities=migrate_quantities(c,postgres=bool(DATABASE))
         report(f'Quantidades de PDV atualizadas pela planilha: {quantities}.')
@@ -463,6 +465,8 @@ register_pdv_renumber(app,globals())
 
 from rollout_management import register_management
 register_management(app,globals())
+from rollout_control import register_control
+register_control(app,globals())
 from operational_backup import register_backup
 register_backup(app,globals())
 

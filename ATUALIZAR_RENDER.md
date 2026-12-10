@@ -1,3 +1,23 @@
+# v5.1.41 — Contagem somente de lojas ativas
+
+- Lista e indicadores do Controle de Rollout consideram somente filiais ativas, abertas e com cadastro confirmado, seguindo o escopo do dashboard.
+- Filiais inativas, a inaugurar ou com revisão pendente não entram na quantidade operacional.
+- As 2.085 lojas da planilha continuam apenas como referência de contatos. O cadastro e os planejamentos fora do escopo ativo não são excluídos.
+- Envie a base completa e mantenha release-assets.zip fechado.
+
+# v5.1.40 — Controle de Rollout por loja e onda
+
+- Menu Controle de Rollout reúne as ondas existentes, as lojas, os contatos e a confirmação das visitas.
+- Incluída referência de 2.085 lojas da Relação de lojas enviada em 10/12/2026. GR/GGL e telefones são preenchidos por código nas lojas já cadastradas. Nenhuma filial é criada ou duplicada por essa referência.
+- Telefones com '-' são tratados como não informados. Mantida a regra DELIVERY em GR como MARCELO POLO; telefone não informado permanece pendente.
+- GL, telefone da loja, data agendada e nome de quem confirmou devem ser preenchidos. O telefone do GL é opcional.
+- Rascunhos podem ser salvos incompletos. Confirmado/Realizado exigem nomes de GR/GGL/GL, telefones de GR/GGL/loja, data e pessoa que confirmou.
+- Modelo CSV na tela e upload de CSV ou Excel .xlsx sem proteção, com prévia e confirmação. Novas ondas precisam de início/fim; datas de visita devem estar no período da onda.
+- Campos vazios de importação preservam o cadastro salvo. Lojas não cadastradas, códigos ambíguos, linhas repetidas e alterações posteriores à prévia bloqueiam a gravação do lote inteiro.
+- Ao vincular onda/data da loja, os PDVs previstos são planejados na mesma onda. Executores, validadores, checklists, aceites e históricos de execução permanecem preservados.
+- O backup operacional inclui os novos cadastros e continua aceitando backups anteriores. Restaurar um backup anterior mostra na prévia que ele não contém os novos cadastros.
+- Incluídos rollout_control.py, store_rollout_contacts.json e static/rollout-control.js. Envie a base completa com release-assets.zip fechado.
+
 # v5.1.39 — PDVs por filial
 
 - Referência com as 1.675 quantidades da planilha PDV_Lojas.xlsx, sem importar dados de transações.

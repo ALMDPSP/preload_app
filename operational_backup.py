@@ -6,7 +6,7 @@ from release import APP_VERSION
 
 TABLES=['ct_branches','ct_branch_pdv_plan','ct_cutovers','ct_cutover_branch','ct_cutover_reviews','ct_audit',
         'ct_rollout_organization','ct_rollout_inventory','ct_rollout_waves','ct_pdv_assignments',
-        'ct_rollout_schedule','ct_rollout_issues','ct_rollout_goals','ct_rollout_snapshots']
+        'ct_rollout_schedule','ct_rollout_issues','ct_rollout_goals','ct_rollout_snapshots','ct_rollout_store_plan']
 MAX_BYTES=32*1024*1024
 def encoded(value):return json.dumps(value,sort_keys=True,ensure_ascii=False,separators=(',',':')).encode()
 def digest(value):return hashlib.sha256(encoded(value)).hexdigest()
@@ -43,7 +43,9 @@ def read_upload(core,c):
         container=json.loads(raw)
         payload=container['payload'];signature=container['signature']
         if not isinstance(signature,str) or not hmac.compare_digest(signature,sign(core,payload)):raise ValueError('A assinatura não confere. Use um backup deste sistema com a mesma SECRET_KEY.')
-        if payload.get('format')!='ALM_ROLLOUT_OPERATIONAL_1' or set(payload.get('tables',{}))!=set(TABLES):raise ValueError('Formato de backup incompatível.')
+        saved_tables=set(payload.get('tables',{}))
+        if payload.get('format')!='ALM_ROLLOUT_OPERATIONAL_1' or saved_tables not in (set(TABLES),set(TABLES)-{'ct_rollout_store_plan'}):raise ValueError('Formato de backup incompatível.')
+        if 'ct_rollout_store_plan' not in payload['tables']:payload['tables']['ct_rollout_store_plan']={'columns':columns(c,'ct_rollout_store_plan'),'rows':[]}
         added_columns={'ct_rollout_inventory':'legacy_pdv','ct_rollout_issues':'tower'}
         total=0
         for table in TABLES:
