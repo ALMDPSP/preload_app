@@ -5,7 +5,7 @@ from pathlib import Path
 from flask import request,g,jsonify,Response
 from permissions import ROLLOUT_EDITOR_ROLES
 from branch_import import file_rows
-from dashboard import DEFAULT_PDVS
+from dashboard import DEFAULT_PDVS,dashboard_data
 
 SCHEMA=[
  'CREATE TABLE IF NOT EXISTS ct_rollout_store_plan (branch_id TEXT PRIMARY KEY REFERENCES ct_branches(id) ON DELETE CASCADE,wave_id TEXT REFERENCES ct_rollout_waves(id) ON DELETE SET NULL,payload TEXT NOT NULL,version INTEGER NOT NULL,updated_at TEXT NOT NULL,updated_by TEXT NOT NULL)',
@@ -103,7 +103,7 @@ def register_control(app,core):
     def editor():return g.user['role'] in ROLLOUT_EDITOR_ROLES
     @app.get('/api/rollout/control')
     def listing():
-        q=norm(request.args.get('q',''));wave=request.args.get('wave','');status=request.args.get('status','')
+        q=norm(request.args.get('q',''));wave=request.args.get('wave','');status=request.args.get('status','');execution=request.args.get('execution','')
         try:page=max(1,int(request.args.get('page',1)))
         except ValueError:page=1
         with db() as c:
@@ -112,13 +112,17 @@ def register_control(app,core):
             waves=[dict(r) for r in c.execute('SELECT * FROM ct_rollout_waves ORDER BY start_date,name').fetchall()]
             linked={}
             for r in c.execute('SELECT branch_id,wave_id FROM ct_pdv_assignments WHERE wave_id IS NOT NULL').fetchall():linked.setdefault(r['branch_id'],set()).add(r['wave_id'])
+        progress={s['id']:s for s in dashboard_data(core,include_evolution=False)['stores']}
         rows=[]
         for b in branches:
             p=plans.get(b['id']);data=decode(p,b['code']);fallback=list(linked.get(b['id'],[]));wid=p['wave_id'] if p else (fallback[0] if len(fallback)==1 else None)
             row={'id':b['id'],'code':b['code'],'name':b['name'],'active':bool(b['active']),**data,'wave_id':wid,'version':p['version'] if p else 0,'missing':pendings(data),'mixed_waves':len(fallback)>1}
-            if (not q or q in norm(' '.join(str(row.get(k,'')) for k in ('code','name','gr_name','ggl_name','gl_name','confirmed_by')))) and (not wave or wid==wave) and (not status or data['status']==status):rows.append(row)
+            current=progress.get(b['id'],{});expected=int(current.get('expected',0));validated=int(current.get('ok',0))
+            started=any(m.get('cutover_id') for m in current.get('machines',[]))
+            row['cutover']={'expected':expected,'validated':validated,'pending':max(0,expected-validated),'percent':round(validated/expected*100,1) if expected else 0,'status':'Concluído' if expected>0 and validated==expected else 'Em andamento' if started else 'Não iniciado'}
+            if (not q or q in norm(' '.join(str(row.get(k,'')) for k in ('code','name','gr_name','ggl_name','gl_name','confirmed_by')))) and (not wave or wid==wave) and (not status or data['status']==status) and (not execution or row['cutover']['status']==execution):rows.append(row)
         page=min(page,max(1,(len(rows)+24)//25))
-        return jsonify(rows=rows[(page-1)*25:page*25],page=page,total=len(rows),waves=waves,summary={'stores':len(rows),'confirmed':sum(r['status'] in ('Confirmado','Realizado') for r in rows),'missing':sum(bool(r['missing']) for r in rows),'scheduled':sum(bool(r['scheduled_date']) for r in rows)})
+        return jsonify(rows=rows[(page-1)*25:page*25],page=page,total=len(rows),waves=waves,summary={'stores':len(rows),'confirmed':sum(r['status'] in ('Confirmado','Realizado') for r in rows),'missing':sum(bool(r['missing']) for r in rows),'scheduled':sum(bool(r['scheduled_date']) for r in rows),'completed':sum(r['cutover']['status']=='Concluído' for r in rows),'in_progress':sum(r['cutover']['status']=='Em andamento' for r in rows),'not_started':sum(r['cutover']['status']=='Não iniciado' for r in rows),'pdvs_validated':sum(r['cutover']['validated'] for r in rows),'pdvs_expected':sum(r['cutover']['expected'] for r in rows)})
     @app.get('/api/rollout/control/<bid>')
     def detail(bid):
         with db() as c:

@@ -1,3 +1,14 @@
+# v5.1.42 — Evolução automática das lojas no Controle de Rollout
+
+- A execução da loja é calculada a partir dos cutovers e dos PDVs previstos, com o mesmo critério do dashboard. A loja conclui somente com todos os PDVs Novo PDV OK.
+- Mostra Não iniciado, Em andamento ou Concluído, quantidade de PDVs OK e progresso percentual. A conclusão administrativa da visita não conclui o cutover.
+- Mostra lojas totalmente viradas e PDVs validados no recorte da onda. Incluído filtro por execução e atalho Abrir cutover.
+- Leitura automática a cada 30 segundos quando a tela está visível, sem substituir formulários abertos ou filtros em preenchimento. Também atualiza ao abrir a tela ou clicar Atualizar.
+- Um PDV que perde o aceite, uma rejeição ou um aumento de PDVs previstos recalcula a loja como pendente, conforme os registros atuais.
+- Não exclui nem oculta lojas concluídas, não modifica seus contatos e não registra baixas fictícias. O histórico permanece na Central de Cutover.
+- Baixar modelo recebeu um botão com ícone, identificação do CSV, destaque e adaptação ao celular. O formulário de importação usa a mesma ação visual.
+- Incluir static/rollout-control.css, todos os demais arquivos e release-assets.zip fechado ao publicar a base completa.
+
 # v5.1.41 — Contagem somente de lojas ativas
 
 - Lista e indicadores do Controle de Rollout consideram somente filiais ativas, abertas e com cadastro confirmado, seguindo o escopo do dashboard.

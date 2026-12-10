@@ -97,3 +97,41 @@ def test_rollout_counts_only_active_open_stores_without_deleting_other_contacts(
     assert c.get('/api/rollout/control?q=VD004').json['total']==0
     assert detail(c,inactive)['data']['notes']=='Preservar contato'
     assert detail(c,future)['data']['notes']=='Preservar contato'
+
+
+def test_execution_progress_follows_all_saved_cutovers_and_reopens_on_lost_approval(isolated):
+    from test_dashboard import finish,new_run
+    from test_rollout_base import form,put
+    c=admin(isolated);run=create(c);bid=c.get('/api/cutovers/'+run).json['branch_id'];wid=wave(c)
+    plan='/api/branches/'+bid+'/pdv-plan'
+    assert c.put(plan,headers=headers(c),json={'version':0,'pdvs':['01','02']}).status_code==200
+    data=detail(c,bid);data['wave_id']=wid;assert save(c,bid,data).status_code==200
+    def listing():return c.get('/api/rollout/control?wave='+wid).json
+    d=listing();assert d['summary']['completed']==0 and d['rows'][0]['cutover']['status']=='Em andamento'
+    body=form(c,bid)
+    for m in body['machines']:m['status']='Implantado'
+    assert put(c,bid,body).status_code==200
+    assert listing()['rows'][0]['cutover']['validated']==0
+    finish(c,run);d=listing();assert d['rows'][0]['cutover']['validated']==1 and d['summary']['completed']==0
+    second=new_run(c,bid,'02');finish(c,second)
+    d=listing();assert d['summary']['completed']==1 and d['summary']['pdvs_validated']==2
+    assert d['rows'][0]['cutover']=={'expected':2,'validated':2,'pending':0,'percent':100.0,'status':'Concluído'}
+    assert c.get('/api/rollout/control?execution=Concluído').json['total']==1
+    saved=c.get('/api/cutovers/'+second).json;saved['state']['decisions']['orion']={}
+    assert c.put('/api/cutovers/'+second,headers=headers(c),json={'version':saved['version'],'state':saved['state']}).status_code==200
+    assert listing()['summary']['completed']==0 and listing()['rows'][0]['cutover']['status']=='Em andamento'
+    assert detail(c,bid)['data']['status']=='Rascunho'
+
+
+def test_manual_visit_realized_does_not_complete_rollout_and_new_expected_pdv_reopens(isolated):
+    from test_dashboard import finish
+    c=admin(isolated);bid=branch(c,'VD003');data=detail(c,bid)
+    data['data'].update(gl_name='Gerente',store_phone='11 3000-1000',confirmed_by='Contato',scheduled_date='2026-12-15',status='Realizado')
+    assert save(c,bid,data).status_code==200
+    d=c.get('/api/rollout/control').json
+    assert d['summary']['completed']==0 and d['rows'][0]['cutover']['status']=='Não iniciado'
+    plan='/api/branches/'+bid+'/pdv-plan';assert c.put(plan,headers=headers(c),json={'version':0,'pdvs':['01']}).status_code==200
+    run=c.post('/api/cutovers',headers=headers(c),json={'branch_id':bid,'pdv':'01'}).json['id'];finish(c,run)
+    assert c.get('/api/rollout/control').json['summary']['completed']==1
+    assert c.put(plan,headers=headers(c),json={'version':1,'pdvs':['01','03']}).status_code==200
+    assert c.get('/api/rollout/control').json['summary']['completed']==0
